@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>프라이드FC 팀 밸런스</title>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -123,6 +121,12 @@ main{padding:24px 0 64px}
 .md .acts .btn.pri{min-width:9em;font-size:17px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--pitch);color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}.toast.on{opacity:1}
 .warnbox{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--warn);margin-bottom:14px}
+.dirty{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:15;background:#14210f;color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3);width:max-content;max-width:94vw;font-size:14px}
+.dirty[hidden]{display:none}
+body.hasdirty .toast{bottom:84px}
+body.hasdirty main{padding-bottom:120px}
+.steps{padding-left:1.3em;margin:0 0 14px}.steps li{margin-bottom:6px}
+.exp{width:100%;height:90px;font:12px/1.4 monospace;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--soft);color:var(--ink)}
 .err{color:var(--warn);font-size:14px;min-height:1.2em;margin:8px 0 0}
 @media(max-width:600px){.dt{grid-template-columns:1fr}.row2{grid-template-columns:1fr 1fr}.pitch{padding:12px}.bar1 h2{font-size:24px;width:100%}}
 @media(prefers-reduced-motion:reduce){.pc{transition:none}}
@@ -171,18 +175,15 @@ main{padding:24px 0 64px}
 </main>
 
 <div class="toast" id="toast" role="status"></div>
+<div class="dirty" id="dirty" hidden><span>공유 안 된 변경사항이 있어요</span><button class="btn lime" id="share">모두에게 공유하기</button></div>
 <div class="ov" id="ov"><div class="md" id="md" role="dialog" aria-modal="true"></div></div>
 
 <script>
-/* ===== 설정: Firebase 콘솔에서 받은 값을 여기에 붙여넣으세요 ===== */
-const FIREBASE_CONFIG = {
-  apiKey: "여기에-apiKey",
-  authDomain: "여기에-authDomain",
-  projectId: "여기에-projectId",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: "여기에-appId"
-};
+/* ===== 설정 ===== */
+/* index.html 수정 화면 주소 (GitHub 아이디/저장소 이름이 바뀌면 같이 바꾸세요) */
+const GITHUB_EDIT_URL = "https://github.com/jeako1504-lgtm/PRIDEFC/edit/main/index.html";
+/* 선수·경기 데이터 (직접 고치지 말고 사이트의 "모두에게 공유하기"를 이용하세요) */
+const SHARED_DATA = /*DATA*/{"updatedAt":0,"players":[],"matches":[]}/*END*/;
 /* 운영진 비밀번호 (암호화된 값). 기본 비밀번호: pride2026
    바꾸려면 사이트에서 운영진 로그인 창 아래 "비밀번호 바꾸기 코드 만들기"를 이용하세요. */
 const ADMIN_PASSWORD_HASH = "0a372e28cd5cf4955b06df61860ce5750a4d7b2bb9793851a13e2d68ffa212e6";
@@ -198,7 +199,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const clamp=(v,a,b,d)=>{v=Math.round(+v);return Number.isFinite(v)?Math.max(a,Math.min(b,v)):d};
 const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
 
-let db=null,canWrite=false,players=[],matches=[],R={},O={};
+let db=true,canWrite=false,dirty=false,draftAt=0,players=[],matches=[],R={},O={};
 let sortBy='ovr',q='',sel=new Set(),nTeams=2,result=null;
 
 function norm(id,d){return{id,name:String(d.name||'이름 없음').slice(0,20),num:String(d.num||'').slice(0,4),level:clamp(d.level,1,5,1),
@@ -268,9 +269,8 @@ async function saveP(id,btn){
   const data={name,num:$('#f-num').value.trim(),level:+($('#f-lv .on')?.dataset.l||1),
     stats:Object.fromEntries(ST.map(([k])=>[k,+$('#f-'+k).value])),styles:[...$('#f-sty').querySelectorAll('.chip.on')].map(b=>b.dataset.s),
     createdAt:old?.createdAt||Date.now(),updatedAt:Date.now()};
-  if(!db){$('#f-err').textContent='로그인한 상태에서만 저장할 수 있어요.';return}
   btn.disabled=true;btn.textContent='저장 중…';
-  try{const col=db.collection('players');await(id?col.doc(id):col.doc()).set(data);closeM();toast(`${name} 선수 저장 완료! 모두에게 공유됐어요`)}
+  try{const np=norm(id||uid(),data);if(id)players=players.map(p=>p.id===id?np:p);else players.push(np);persist();closeM();toast(`${name} 선수 저장됐어요`)}
   catch(e){btn.disabled=false;btn.textContent='저장하기';fail(e,'#f-err')}
 }
 
@@ -318,10 +318,9 @@ function doSplit(){
   result=split(ps,nTeams).map(t=>t.map(p=>p.id));renderRes();
 }
 async function saveMatch(btn){
-  if(!db){$('#m-err').textContent='로그인한 상태에서만 저장할 수 있어요.';return}
   btn.disabled=true;
-  try{await db.collection('matches').doc().set({date:$('#mdate').value||today(),teams:result.map(ids=>({ids})),mom:result.map(()=>''),createdAt:Date.now()});
-    result=null;sel.clear();location.hash='matches';toast('경기 저장 완료! 모두에게 공유됐어요')}
+  try{matches.push({id:uid(),date:$('#mdate').value||today(),teams:result.map(t=>t.slice()),mom:result.map(()=>''),createdAt:Date.now()});
+    result=null;sel.clear();persist();location.hash='matches';toast('경기 저장됐어요')}
   catch(e){btn.disabled=false;fail(e,'#m-err')}
 }
 
@@ -339,7 +338,7 @@ function renderMatches(){
 }
 async function setMom(sel){
   const m=matches.find(x=>x.id===sel.dataset.mid);if(!m)return;const mom=m.mom.slice();mom[+sel.dataset.t]=sel.value;sel.disabled=true;
-  try{await db.collection('matches').doc(m.id).update({mom});toast('MOM 저장 완료')}catch(e){fail(e)}finally{sel.disabled=false}
+  try{m.mom=mom;persist();toast('MOM 저장됐어요')}catch(e){fail(e)}finally{sel.disabled=false}
 }
 
 /* ---------- 공통 ---------- */
@@ -347,14 +346,15 @@ let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on
 function modal(h){$('#md').innerHTML=h;$('#ov').classList.add('on')}
 function closeM(){$('#ov').classList.remove('on');$('#md').innerHTML=''}
 function fail(e,where){
-  const msg=e?.code==='permission-denied'?'저장이 거부됐어요. Firebase 규칙을 확인해 주세요.':'저장하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.';
+  const msg='저장하지 못했어요. 다시 시도해 주세요.';
   if(where&&$(where))$(where).textContent=msg;else setSync('bad',msg);
 }
 function setSync(cls,t){const s=$('#sync');s.className='sync '+cls;s.lastElementChild.textContent=t}
 function render(){
   compute();
-  const ro=$('#ro');ro.hidden=canWrite&&!!db;
-  ro.textContent=!db?'설정이 필요해요: HTML 파일 위쪽 FIREBASE_CONFIG에 Firebase 설정값을 넣어주세요.':'보기 모드예요. 수정하려면 오른쪽 위 “운영진 로그인”을 눌러주세요.';
+  const ro=$('#ro');ro.hidden=canWrite;
+  ro.textContent='보기 모드예요. 수정하려면 오른쪽 위 “운영진 로그인”을 눌러주세요.';
+  $('#dirty').hidden=!(canWrite&&dirty);document.body.classList.toggle('hasdirty',canWrite&&dirty);
   $('#adm').textContent=canWrite?'로그아웃':'운영진 로그인';
   renderPlayers();renderPick();renderRes();renderMatches();
 }
@@ -382,7 +382,7 @@ function openLogin(){
 document.addEventListener('submit',e=>{
   if(e.target.id!=='lg')return;e.preventDefault();const b=e.target.querySelector('[type=submit]');b.disabled=true;
   sha($('#pw').value).then(h=>{
-    if(h===ADMIN_PASSWORD_HASH){canWrite=true;try{localStorage.setItem('pfc_admin',h)}catch(_){}closeM();render();toast('운영진으로 로그인했어요')}
+    if(h===ADMIN_PASSWORD_HASH){canWrite=true;try{localStorage.setItem('pfc_admin',h)}catch(_){}closeM();load();toast('운영진으로 로그인했어요')}
     else{b.disabled=false;$('#l-err').textContent='비밀번호가 맞지 않아요.'}
   }).catch(()=>{b.disabled=false;$('#l-err').textContent='이 브라우저에서는 로그인할 수 없어요. 크롬으로 열어주세요.'});
 });
@@ -408,24 +408,44 @@ document.addEventListener('click',async e=>{
   if(x==='delp'||x==='delm'){
     if(!b.dataset.sure){b.dataset.sure='1';b.textContent='정말 삭제할까요?';return}
     b.disabled=true;
-    try{await db.collection(x==='delp'?'players':'matches').doc(id).delete();if(x==='delp')closeM()}catch(err){b.disabled=false;fail(err,x==='delp'?'#f-err':null)}
+    try{if(x==='delp'){players=players.filter(p=>p.id!==id);closeM()}else matches=matches.filter(m=>m.id!==id);persist()}catch(err){b.disabled=false;fail(err,x==='delp'?'#f-err':null)}
   }
 });
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeM()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
 render();
 
-if(!window.firebase||String(FIREBASE_CONFIG.apiKey).startsWith('여기에')){setSync('bad','Firebase 설정이 필요해요');render()}
-else{
-  firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();
-  let gotP=false,gotM=false;
-  const timer=setTimeout(()=>setSync('bad','데이터에 아직 연결되지 않았어요'),10000);
-  const done=()=>{if(gotP&&gotM){clearTimeout(timer);setSync('ok','모두에게 실시간 공유 중')}};
-  const err=()=>{clearTimeout(timer);setSync('bad','데이터를 불러오지 못했어요. 새로고침해 주세요')};
-  db.collection('players').onSnapshot(s=>{players=s.docs.map(d=>norm(d.id,d.data()||{}));if(!s.metadata.fromCache)gotP=true;done();render()},err);
-  db.collection('matches').onSnapshot(s=>{matches=s.docs.map(d=>{const v=d.data()||{};const teams=(Array.isArray(v.teams)?v.teams:[]).slice(0,4).map(t=>(Array.isArray(t?.ids)?t.ids:[]).map(String));
-    return{id:d.id,date:String(v.date||''),teams,mom:teams.map((_,i)=>String(v.mom?.[i]||'')),createdAt:+v.createdAt||0}});if(!s.metadata.fromCache)gotM=true;done();render()},err);
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function normM(v){const teams=(Array.isArray(v.teams)?v.teams:[]).slice(0,4).map(t=>(Array.isArray(t)?t:Array.isArray(t?.ids)?t.ids:[]).map(String));
+  return{id:String(v.id||uid()),date:String(v.date||''),teams,mom:teams.map((_,i)=>String(v.mom?.[i]||'')),createdAt:+v.createdAt||0}}
+function apply(d){players=(Array.isArray(d.players)?d.players:[]).map(p=>norm(String(p.id||uid()),p));matches=(Array.isArray(d.matches)?d.matches:[]).map(normM)}
+function snapshot(){return{updatedAt:draftAt,players:players.map(({id,name,num,level,stats,styles,createdAt})=>({id,name,num,level,stats,styles,createdAt})),matches}}
+function persist(){draftAt=Date.now();dirty=true;try{localStorage.setItem('pfc_draft',JSON.stringify(snapshot()))}catch(_){}render()}
+async function load(){
+  const sh=(SHARED_DATA&&typeof SHARED_DATA==='object')?SHARED_DATA:{updatedAt:0,players:[],matches:[]};
+  setSync('ok','최신 데이터를 불러왔어요');
+  let d=null;try{d=JSON.parse(localStorage.getItem('pfc_draft')||'null')}catch(_){}
+  if(d&&canWrite&&(+d.updatedAt||0)>(+sh.updatedAt||0)){apply(d);draftAt=+d.updatedAt;dirty=true}
+  else{apply(sh);draftAt=+sh.updatedAt||0;dirty=false;if(d&&(+d.updatedAt||0)<=(+sh.updatedAt||0))try{localStorage.removeItem('pfc_draft')}catch(_){}}
+  render();
 }
+$('#share').addEventListener('click',async()=>{
+  let src='';
+  try{const r=await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'});if(r.ok)src=await r.text()}catch(_){}
+  const json=JSON.stringify(snapshot()).replace(/</g,'\\u003c').replace(/\//g,'\\/');
+  const re=/\/\*DATA\*\/[\s\S]*?\/\*END\*\//;
+  if(!src||!re.test(src)){toast('홈페이지 코드를 읽지 못했어요. 인터넷 연결을 확인해 주세요');return}
+  const page=src.replace(re,()=>'/*DATA*/'+json+'/*END*/');
+  modal(`<h2>모두에게 공유하기</h2>
+   <ol class="steps"><li><b>코드 복사</b>를 누르세요. 데이터가 들어간 홈페이지 코드 전체가 복사돼요.</li><li><b>GitHub에서 열기</b>를 눌러 index.html 수정 화면으로 가세요. GitHub 로그인이 필요해요.</li>
+   <li>안에 있던 내용을 <b>전부 지우고</b> 붙여넣으세요. (PC: Ctrl+A → Ctrl+V)</li><li>초록색 <b>Commit changes</b>를 누르면 1~2분 뒤 모두에게 보여요.</li></ol>
+   <textarea class="exp" id="exp" readonly aria-label="공유용 홈페이지 코드"></textarea>
+   <p class="err" id="c-err"></p>
+   <div class="acts"><button class="btn" data-x="close">닫기</button><button class="btn" id="cp">코드 복사</button><a class="btn pri" id="gh" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">GitHub에서 열기</a></div>`);
+  $('#exp').value=page;$('#gh').href=GITHUB_EDIT_URL;
+  $('#cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(page);toast('복사됐어요! GitHub에서 붙여넣으세요')}catch(_){$('#exp').select();$('#c-err').textContent='자동 복사가 안 돼요. 위 칸이 선택됐으니 길게 눌러 전체 복사해 주세요.'}});
+});
+load();
 }
 </script>
 </body>
