@@ -2,7 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11613b">
 <title>프라이드FC 팀 밸런스</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -34,7 +35,7 @@ h1 span{color:var(--lime)}
 nav{display:flex;gap:4px;overflow-x:auto}
 nav a{flex:none;color:#e4f0e8;text-decoration:none;padding:12px 18px;font-weight:700;border-radius:12px 12px 0 0;min-height:44px}
 nav a.on{background:var(--bg);color:var(--ink)}
-main{padding:24px 0 64px}
+main.wrap{padding-top:28px;padding-bottom:64px}
 .bar1{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
 .bar1 h2{margin:0 auto 0 0;font-size:28px;line-height:1.1}
 .inp,select.inp{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
@@ -49,7 +50,10 @@ main{padding:24px 0 64px}
 .note{font-size:13px;color:var(--mute);margin:0 0 16px}
 .ro{background:var(--soft);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--mute);margin-bottom:16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
-.pc{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;transition:transform .15s}
+.pc{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"ovr who" "bars bars" "tags tags";gap:12px 14px;align-items:center;transition:transform .15s}
+.pc .ovr{grid-area:ovr}.who{grid-area:who;display:grid;gap:4px}.pc .bars{grid-area:bars}.pc .tags{grid-area:tags}
+.meta{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;color:var(--mute)}.meta b{color:var(--ink)}
+.br .a{display:none}.ic{display:none}
 .pc:hover{transform:translateY(-2px)}
 .pc-top{display:flex;justify-content:space-between;align-items:center}
 .ovr{font-size:40px;line-height:1;color:var(--pitch)}
@@ -60,7 +64,7 @@ main{padding:24px 0 64px}
 .bars{display:grid;gap:5px}
 .br{display:grid;grid-template-columns:3.6em 1fr 1.6em;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
 .br s{height:7px;border-radius:9px;background:var(--soft);overflow:hidden;text-decoration:none}
-.br s i{display:block;height:100%;background:var(--pitch);border-radius:9px}
+.br s i{display:block;height:100%;width:var(--v);background:var(--pitch);border-radius:9px}
 .br b{color:var(--ink);text-align:right}
 .tags{display:flex;flex-wrap:wrap;gap:5px;min-height:24px}
 .tag{font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;border:1px solid var(--pitch);color:light-dark(var(--pitch),#9fe0b8)}
@@ -115,7 +119,7 @@ main{padding:24px 0 64px}
 .acts .btn.del{margin-right:auto}
 .dt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}
 .dt svg{width:100%;height:auto}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px;align-items:baseline}
 .kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:700}
 .md .acts{position:sticky;bottom:-22px;background:var(--card);padding:14px 0 6px;border-top:1px solid var(--line)}
 .md .acts .btn.pri{min-width:9em;font-size:17px}
@@ -124,12 +128,58 @@ main{padding:24px 0 64px}
 .dirty{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:15;background:#14210f;color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3);width:max-content;max-width:94vw;font-size:14px}
 .dirty[hidden]{display:none}
 body.hasdirty .toast{bottom:84px}
-body.hasdirty main{padding-bottom:120px}
+body.hasdirty main.wrap{padding-bottom:120px}
 .steps{padding-left:1.3em;margin:0 0 14px}.steps li{margin-bottom:6px}
 .exp{width:100%;height:90px;font:12px/1.4 monospace;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--soft);color:var(--ink)}
 .err{color:var(--warn);font-size:14px;min-height:1.2em;margin:8px 0 0}
-@media(max-width:600px){.dt{grid-template-columns:1fr}.row2{grid-template-columns:1fr 1fr}.pitch{padding:12px}.bar1 h2{font-size:24px;width:100%}}
-@media(prefers-reduced-motion:reduce){.pc{transition:none}}
+@media(max-width:600px){
+  body{font-size:15px}
+  .hd{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t a" "s s";gap:8px 12px;align-items:start;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:16px}
+  .hd>div:first-child{grid-area:t}.hr{display:contents}.adm{grid-area:a}.sync{grid-area:s}
+  h1{font-size:30px}.sub{font-size:12.5px;text-wrap:balance}
+  .sync{font-size:12px}.adm{min-height:36px;padding:4px 12px;font-size:13px}
+  nav#nav{position:fixed;left:0;right:0;bottom:0;z-index:16;background:var(--card);border-top:1px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom));gap:6px;box-shadow:0 -6px 20px rgba(0,0,0,.06)}
+  nav#nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:12px;color:var(--mute);font-size:12px;min-height:52px}
+  nav#nav a.on{background:var(--soft);color:light-dark(var(--pitch),var(--lime))}
+  .ic{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  main.wrap{padding-top:22px;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  body.hasdirty main.wrap{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
+  .dirty{bottom:calc(76px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}body.hasdirty .toast{bottom:calc(144px + env(safe-area-inset-bottom))}
+  .bar1{gap:8px;margin-bottom:12px}.bar1 h2{font-size:24px;width:100%}
+  #q{flex:1 1 100%}#sort{flex:1}#sort button{flex:1;padding:8px 6px}
+  #nt{flex:1}#nt button{flex:1}#go{flex:1 1 100%;min-height:50px;font-size:17px}
+  .note{font-size:12px;margin-bottom:12px}
+  .grid{grid-template-columns:minmax(0,1fr);gap:8px}
+  .pc{grid-template-columns:52px minmax(0,1fr) auto;grid-template-areas:"ovr who bars" "ovr tags bars";gap:4px 12px;padding:12px;border-radius:14px}
+  .pc:hover{transform:none}.pc:active{transform:scale(.985)}
+  .pc .ovr{width:52px;height:52px;border-radius:12px;background:var(--pitch);color:#fff!important;display:grid;place-items:center;font-size:25px}
+  .nm{font-size:17px}.meta{font-size:12px}.meta .lv{padding:1px 8px;font-size:11.5px}
+  .pc .tags{min-height:0;gap:4px}.pc .tags:empty{display:none}.tag{font-size:11.5px;padding:0 7px}
+  .pc .bars{display:flex;gap:5px;align-items:flex-end}
+  .br{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px}
+  .br .l,.br b{display:none}.br .a{display:block}
+  .br s{width:7px;height:36px;display:flex;align-items:flex-end}
+  .br s i{width:100%;height:var(--v)}
+  .pick{gap:6px}.chip{min-height:40px;padding:4px 12px}
+  .pitch{padding:10px;border-radius:16px}.pitch::before{inset:6px}
+  .teams{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tm h3{flex-direction:column;align-items:flex-start;gap:2px;font-size:21px;padding:10px 10px 4px}
+  .tm h3 small{font-size:11.5px}.tm .ts{padding:0 10px 6px;font-size:10.5px;gap:0 6px}
+  .tm ul{padding:0 4px 6px}.tm li button{padding:7px 6px;min-height:38px;font-size:14px}.tl{display:none}
+  .savebar .inp{flex:1}.savebar #savem{flex:1 1 100%;min-height:50px}
+  .match{padding:12px;border-radius:14px}
+  .ov{align-items:flex-end;padding:0}
+  .md{border-radius:22px 22px 0 0;max-height:92vh;overflow-y:auto;padding:10px 18px 0;animation:up .22s ease-out}
+  .md::before{content:"";display:block;width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+  .md h2{font-size:24px}
+  .md .acts{position:sticky;bottom:0;margin:0 -18px;padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
+  .md .acts .btn{flex:1}.md .acts .btn.del{flex:0 0 auto}
+  .dt{grid-template-columns:1fr}.dt svg{max-width:280px;margin:0 auto}
+  .row2{grid-template-columns:1fr 1fr}
+}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.pc{transition:none}.md{animation:none}}
 </style>
 </head>
 <body>
@@ -138,10 +188,13 @@ body.hasdirty main{padding-bottom:120px}
     <div><h1>PRIDE <span>FC</span></h1><p class="sub">레벨 · 능력치 · MOM 평점으로 공정하게 팀 나누기</p></div>
     <div class="hr"><button class="adm" id="adm">운영진 로그인</button><div class="sync" id="sync"><i></i><span>불러오는 중…</span></div></div>
   </div>
-  <div class="wrap"><nav id="nav"><a href="#players">선수</a><a href="#teams">팀 나누기</a><a href="#matches">경기 · MOM</a></nav></div>
+  <div class="wrap"><nav id="nav">
+    <a href="#players"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>선수</span></a>
+    <a href="#teams"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M17 4v16M3 8h8M13 16h8"/><circle cx="7" cy="8" r="2.2"/><circle cx="17" cy="16" r="2.2"/></svg><span>팀 나누기</span></a>
+    <a href="#matches"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4M12 13v4M8 20h8"/></svg><span>경기 · MOM</span></a>
+  </nav></div>
 </header>
 <main class="wrap">
-  <div id="ro" class="ro" hidden>지금은 보기 전용이에요. 수정하려면 페이지 주인에게 편집 권한을 요청해 주세요.</div>
 
   <section id="v-players">
     <div class="bar1">
@@ -150,7 +203,7 @@ body.hasdirty main{padding-bottom:120px}
       <div class="seg" id="sort"><button data-s="ovr" class="on">종합순</button><button data-s="mom">MOM순</button><button data-s="name">이름순</button></div>
       <button class="btn pri w" id="add">+ 선수 등록</button>
     </div>
-    <p class="note">종합 점수 = 능력치 평균 × 6 + 레벨 × 6 + MOM률 보너스(최대 10점). 최대 100점.</p>
+    <p class="note fx">종합 점수 = 능력치 평균 × 6 + 레벨 × 6 + MOM률 보너스(최대 10점). 최대 100점.</p>
     <div class="grid" id="plist"></div>
   </section>
 
@@ -183,14 +236,14 @@ body.hasdirty main{padding-bottom:120px}
 /* index.html 수정 화면 주소 (GitHub 아이디/저장소 이름이 바뀌면 같이 바꾸세요) */
 const GITHUB_EDIT_URL = "https://github.com/jeako1504-lgtm/PRIDEFC/edit/main/index.html";
 /* 선수·경기 데이터 (직접 고치지 말고 사이트의 "모두에게 공유하기"를 이용하세요) */
-const SHARED_DATA = /*DATA*/{"updatedAt":1795706502128,"players":[{"id":"mwxp8hc844pik","name":"ㅇㅇㅇ","num":"","level":1,"stats":{"atk":5,"team":5,"act":5,"def":5,"pass":5},"styles":[],"createdAt":1795706414791},{"id":"mwxpa95sr4tb3","name":"ㅇㅇㅇㅇㄹㄹㄹ","num":"","level":4,"stats":{"atk":5,"team":5,"act":5,"def":5,"pass":5},"styles":[],"createdAt":1795706497504},{"id":"mwxpaawkl5k4n","name":"ㅇㄹㄴㄹㄴㅇㄹ","num":"","level":1,"stats":{"atk":5,"team":5,"act":5,"def":5,"pass":5},"styles":[],"createdAt":1795706499764},{"id":"mwxpacq8m3gts","name":"ㅁㅎㅇㅁㄴㅇㄹㄴㄻ","num":"","level":1,"stats":{"atk":5,"team":5,"act":5,"def":5,"pass":5},"styles":[],"createdAt":1795706502128}],"matches":[]}/*END*/;
+const SHARED_DATA = /*DATA*/{"updatedAt":0,"players":[],"matches":[]}/*END*/;
 /* 운영진 비밀번호 (암호화된 값). 기본 비밀번호: pride2026
    바꾸려면 사이트에서 운영진 로그인 창 아래 "비밀번호 바꾸기 코드 만들기"를 이용하세요. */
 const ADMIN_PASSWORD_HASH = "0a372e28cd5cf4955b06df61860ce5750a4d7b2bb9793851a13e2d68ffa212e6";
 /* ================================================================ */
 {
 const LV=['아마추어1','아마추어2','아마추어3','아마추어4','아마추어5'];
-const ST=[['atk','공격'],['team','팀워크'],['act','활동량'],['def','수비'],['pass','패스']];
+const ST=[['atk','공격','공'],['team','팀워크','팀'],['act','활동량','활'],['def','수비','수'],['pass','패스','패']];
 const STY=[['슈팅',['해결사','골잡이']],['드리블',['드리블러','슈퍼크랙']],['패스',['플레이메이커','마에스트로']],['수비',['진공청소기','통곡의벽']],['활동량',['에너자이저','언성히어로']]];
 const ALLSTY=STY.flatMap(x=>x[1]);
 const TC=[{n:'A팀',c:'#e8452c'},{n:'B팀',c:'#2f6fdf'},{n:'C팀',c:'#f2c230'},{n:'D팀',c:'#8a4fd8'}];
@@ -214,16 +267,16 @@ function compute(){
 }
 
 /* ---------- 선수 ---------- */
-function bars(p){return ST.map(([k,l])=>`<div class="br"><span>${l}</span><s><i style="width:${p.stats[k]*10}%"></i></s><b>${p.stats[k]}</b></div>`).join('')}
+function bars(p){return ST.map(([k,l,a])=>`<span class="br" title="${l} ${p.stats[k]}"><span class="l">${l}</span><s><i style="--v:${p.stats[k]*10}%"></i></s><b>${p.stats[k]}</b><span class="a">${a}</span></span>`).join('')}
 function renderPlayers(){
   let list=players.filter(p=>!q||p.name.toLowerCase().includes(q.toLowerCase()));
   list.sort(sortBy==='name'?(a,b)=>a.name.localeCompare(b.name,'ko'):sortBy==='mom'?(a,b)=>R[b.id].m-R[a.id].m||O[b.id]-O[a.id]:(a,b)=>O[b.id]-O[a.id]);
   $('#plist').innerHTML=list.length?list.map(p=>`<button class="pc" data-id="${esc(p.id)}">
-    <div class="pc-top"><span class="ovr">${O[p.id]}</span><span class="lv">${LV[p.level-1]}</span></div>
-    <div class="nm">${p.num?`<em>${esc(p.num)}</em>`:''}${esc(p.name)}</div>
-    <div class="bars">${bars(p)}</div>
-    <div class="tags">${p.styles.map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div>
-    <div class="mom">MOM <b>${R[p.id].m}회</b> · ${R[p.id].g}경기 출전</div></button>`).join('')
+    <span class="ovr">${O[p.id]}</span>
+    <span class="who"><span class="nm">${p.num?`<em>${esc(p.num)}</em>`:''}${esc(p.name)}</span>
+      <span class="meta"><span class="lv">${LV[p.level-1]}</span><span>MOM <b>${R[p.id].m}</b> · ${R[p.id].g}경기</span></span></span>
+    <span class="bars">${bars(p)}</span>
+    <span class="tags">${p.styles.map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</span></button>`).join('')
     :`<div class="empty">${players.length?'검색 결과가 없어요.':canWrite?'아직 등록된 선수가 없어요. “+ 선수 등록”으로 첫 선수를 추가해 보세요.':'아직 등록된 선수가 없어요.'}</div>`;
 }
 function radar(p){
@@ -308,7 +361,7 @@ function renderRes(){
   $('#res').innerHTML=`<div class="pitch"><div class="teams">${teams.map((t,i)=>{const sum=t.reduce((a,p)=>a+O[p.id],0);
     return `<div class="tm" style="--tc:${TC[i].c}"><h3>${TC[i].n}<small>${t.length}명 · 합계 ${sum} · 평균 ${t.length?Math.round(sum/t.length):0}</small></h3>
     <div class="ts">${ST.map(([k,l])=>`<span>${l} ${t.length?(t.reduce((a,p)=>a+p.stats[k],0)/t.length).toFixed(1):'-'}</span>`).join('')}</div>
-    <ul>${t.map(p=>`<li><button data-mv="${esc(p.id)}" title="눌러서 다음 팀으로 이동"><span>${esc(p.name)} <small style="color:var(--mute)">${LV[p.level-1]}</small></span><b>${O[p.id]}</b></button></li>`).join('')}</ul></div>`}).join('')}</div></div>
+    <ul>${t.map(p=>`<li><button data-mv="${esc(p.id)}" title="눌러서 다음 팀으로 이동"><span>${esc(p.name)} <small class="tl">${LV[p.level-1]}</small></span><b>${O[p.id]}</b></button></li>`).join('')}</ul></div>`}).join('')}</div></div>
    <p class="note" style="margin-top:10px">선수 이름을 누르면 다음 팀으로 옮길 수 있어요.</p>
    <div class="savebar"><button class="btn" id="again">다시 섞기</button>${canWrite?`<input type="date" class="inp" id="mdate" value="${today()}" aria-label="경기 날짜"><button class="btn pri" id="savem">이 팀으로 경기 저장</button>`:''}<span class="err" id="m-err"></span></div>`;
 }
@@ -352,8 +405,6 @@ function fail(e,where){
 function setSync(cls,t){const s=$('#sync');s.className='sync '+cls;s.lastElementChild.textContent=t}
 function render(){
   compute();
-  const ro=$('#ro');ro.hidden=canWrite;
-  ro.textContent='보기 모드예요. 수정하려면 오른쪽 위 “운영진 로그인”을 눌러주세요.';
   $('#dirty').hidden=!(canWrite&&dirty);document.body.classList.toggle('hasdirty',canWrite&&dirty);
   $('#adm').textContent=canWrite?'로그아웃':'운영진 로그인';
   renderPlayers();renderPick();renderRes();renderMatches();
