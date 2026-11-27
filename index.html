@@ -28,6 +28,7 @@ h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05;letter-spacing:.01em
 h1 span{color:var(--lime)}
 .sub{margin:4px 0 0;color:#cfe3d6;font-size:15px}
 .adm{min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:14px}
+.hb{display:flex;gap:6px}.adm[hidden]{display:none}
 .hr{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .sync{font-size:13px;color:#cfe3d6;display:flex;align-items:center;gap:6px}
 .sync i{width:8px;height:8px;border-radius:50%;background:#f2c230;display:inline-block}
@@ -62,7 +63,7 @@ main.wrap{padding-top:28px;padding-bottom:64px}
 .nm{font-size:19px;font-weight:900;line-height:1.2}
 .nm em{font-style:normal;color:var(--mute);font-weight:700;margin-right:6px;font-size:15px}
 .bars{display:grid;gap:5px}
-.br{display:grid;grid-template-columns:3.6em 1fr 1.6em;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.br{display:grid;grid-template-columns:3.6em 1fr 2em;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
 .br s{height:7px;border-radius:9px;background:var(--soft);overflow:hidden;text-decoration:none}
 .br s i{display:block;height:100%;width:var(--v);background:var(--pitch);border-radius:9px}
 .br b{color:var(--ink);text-align:right}
@@ -108,9 +109,11 @@ main.wrap{padding-top:28px;padding-bottom:64px}
 .fl{display:grid;gap:6px;margin-bottom:14px}
 .fl label{font-size:14px;font-weight:700}
 .row2{display:grid;grid-template-columns:2fr 1fr;gap:10px}
-.sl{display:grid;grid-template-columns:4.5em 1fr 2em;align-items:center;gap:10px;font-size:15px}
+.sl{display:grid;grid-template-columns:4.5em 1fr 4em;align-items:center;gap:10px;font-size:15px}
 .sl input{accent-color:var(--pitch);height:32px}
-.sl output{font-weight:900;text-align:right}
+.sl .num{width:100%;min-height:38px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);text-align:center;font-weight:900;font-size:16px}
+.prev{background:var(--soft);border-radius:10px;padding:10px 14px;margin:-4px 0 14px;font-size:15px}.prev b{color:light-dark(var(--pitch),var(--lime))}
+.lvseg button{flex:1}
 .stg{display:grid;gap:8px}
 .stg div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .stg span{width:4.5em;font-size:14px;color:var(--mute)}
@@ -135,7 +138,7 @@ body.hasdirty main.wrap{padding-bottom:120px}
 @media(max-width:600px){
   body{font-size:15px}
   .hd{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t a" "s s";gap:8px 12px;align-items:start;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:16px}
-  .hd>div:first-child{grid-area:t}.hr{display:contents}.adm{grid-area:a}.sync{grid-area:s}
+  .hd>div:first-child{grid-area:t}.hr{display:contents}.hb{grid-area:a}.sync{grid-area:s}
   h1{font-size:30px}.sub{font-size:12.5px;text-wrap:balance}
   .sync{font-size:12px}.adm{min-height:36px;padding:4px 12px;font-size:13px}
   nav#nav{position:fixed;left:0;right:0;bottom:0;z-index:16;background:var(--card);border-top:1px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom));gap:6px;box-shadow:0 -6px 20px rgba(0,0,0,.06)}
@@ -185,13 +188,13 @@ body.hasdirty main.wrap{padding-bottom:120px}
 <body>
 <header>
   <div class="wrap hd">
-    <div><h1>PRIDE <span>FC</span></h1><p class="sub">레벨 · 능력치 · MOM 평점으로 공정하게 팀 나누기</p></div>
-    <div class="hr"><button class="adm" id="adm">운영진 로그인</button><div class="sync" id="sync"><i></i><span>불러오는 중…</span></div></div>
+    <div><h1>PRIDE <span>FC</span></h1><p class="sub">레벨 · 능력치로 공정하게 팀 나누기</p></div>
+    <div class="hr"><div class="hb"><button class="adm" id="share2" hidden>공유하기</button><button class="adm" id="adm">운영진 로그인</button></div><div class="sync" id="sync"><i></i><span>불러오는 중…</span></div></div>
   </div>
   <div class="wrap"><nav id="nav">
     <a href="#players"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>선수</span></a>
     <a href="#teams"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M17 4v16M3 8h8M13 16h8"/><circle cx="7" cy="8" r="2.2"/><circle cx="17" cy="16" r="2.2"/></svg><span>팀 나누기</span></a>
-    <a href="#matches"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4M12 13v4M8 20h8"/></svg><span>경기 · MOM</span></a>
+    <a href="#matches"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4M12 13v4M8 20h8"/></svg><span>경기 기록</span></a>
   </nav></div>
 </header>
 <main class="wrap">
@@ -200,10 +203,10 @@ body.hasdirty main.wrap{padding-bottom:120px}
     <div class="bar1">
       <h2>선수 명단</h2>
       <input class="inp" id="q" placeholder="이름 검색" aria-label="이름 검색">
-      <div class="seg" id="sort"><button data-s="ovr" class="on">종합순</button><button data-s="mom">MOM순</button><button data-s="name">이름순</button></div>
+      <div class="seg" id="sort"><button data-s="ovr" class="on">종합순</button><button data-s="name">이름순</button></div>
       <button class="btn pri w" id="add">+ 선수 등록</button>
     </div>
-    <p class="note fx">종합 점수 = 능력치 평균 × 6 + 레벨 × 6 + MOM률 보너스(최대 10점). 최대 100점.</p>
+    <p class="note fx">종합 = 능력치 5개 평균(100점 만점) · 레벨은 점수로 자동: 90↑ 아마추어5 · 80↑ 4 · 70↑ 3 · 60↑ 2 · 그 아래 1</p>
     <div class="grid" id="plist"></div>
   </section>
 
@@ -220,9 +223,8 @@ body.hasdirty main.wrap{padding-bottom:120px}
   </section>
 
   <section id="v-matches" hidden>
-    <div class="bar1"><h2>경기 기록 · MOM</h2></div>
-    <p class="note">경기가 끝나면 팀마다 MOM을 한 명씩 골라주세요. MOM 횟수가 선수 평점과 종합 점수에 반영돼요.</p>
-    <div class="rank" id="rank"></div>
+    <div class="bar1"><h2>경기 기록</h2></div>
+    <p class="note">팀 나누기에서 저장한 경기가 여기에 쌓여요.</p>
     <div id="mlist"></div>
   </section>
 </main>
@@ -235,13 +237,17 @@ body.hasdirty main.wrap{padding-bottom:120px}
 /* ===== 설정 ===== */
 /* index.html 수정 화면 주소 (GitHub 아이디/저장소 이름이 바뀌면 같이 바꾸세요) */
 const GITHUB_EDIT_URL = "https://github.com/jeako1504-lgtm/PRIDEFC/edit/main/index.html";
+/* 레벨 기준: 종합 점수가 [레벨5, 레벨4, 레벨3, 레벨2] 이상이면 그 레벨, 나머지는 레벨1.
+   선수 등록 때 레벨 버튼을 누르면 능력치가 이 점수로 맞춰져요 (레벨1은 50점). */
+const LEVEL_CUTS = [90, 80, 70, 60];
 /* 선수·경기 데이터 (직접 고치지 말고 사이트의 "모두에게 공유하기"를 이용하세요) */
-const SHARED_DATA = /*DATA*/{"updatedAt":1795707398317,"players":[{"id":"mwxp8hc844pik","name":"ㅇㅇㅇ","num":"","level":1,"stats":{"atk":5,"team":5,"act":5,"def":5,"pass":5},"styles":[],"createdAt":1795706414791},{"id":"mwxpa95sr4tb3","name":"ㅇㅇㅇㅇㄹㄹㄹ","num":"","level":4,"stats":{"atk":5,"team":5,"act":5,"def":5,"pass":5},"styles":[],"createdAt":1795706497504},{"id":"mwxpaawkl5k4n","name":"ㅇㄹㄴㄹㄴㅇㄹ","num":"","level":1,"stats":{"atk":5,"team":5,"act":5,"def":5,"pass":5},"styles":[],"createdAt":1795706499764},{"id":"mwxpacq8m3gts","name":"ㅁㅎㅇㅁㄴㅇㄹㄴㄻ","num":"","level":1,"stats":{"atk":5,"team":5,"act":5,"def":5,"pass":5},"styles":[],"createdAt":1795706502128},{"id":"mwxptk8dlum9n","name":"dsfdfsdf","num":"","level":1,"stats":{"atk":5,"team":5,"act":5,"def":5,"pass":5},"styles":[],"createdAt":1795707398317}],"matches":[]}/*END*/;
+const SHARED_DATA = /*DATA*/{"v":2,"updatedAt":0,"players":[],"matches":[]}/*END*/;
 /* 운영진 비밀번호 (암호화된 값). 기본 비밀번호: pride2026
    바꾸려면 사이트에서 운영진 로그인 창 아래 "비밀번호 바꾸기 코드 만들기"를 이용하세요. */
 const ADMIN_PASSWORD_HASH = "0a372e28cd5cf4955b06df61860ce5750a4d7b2bb9793851a13e2d68ffa212e6";
 /* ================================================================ */
 {
+const PAGE_SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const LV=['아마추어1','아마추어2','아마추어3','아마추어4','아마추어5'];
 const ST=[['atk','공격','공'],['team','팀워크','팀'],['act','활동량','활'],['def','수비','수'],['pass','패스','패']];
 const STY=[['슈팅',['해결사','골잡이']],['드리블',['드리블러','슈퍼크랙']],['패스',['플레이메이커','마에스트로']],['수비',['진공청소기','통곡의벽']],['활동량',['에너자이저','언성히어로']]];
@@ -252,29 +258,31 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const clamp=(v,a,b,d)=>{v=Math.round(+v);return Number.isFinite(v)?Math.max(a,Math.min(b,v)):d};
 const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
 
-let db=true,canWrite=false,dirty=false,draftAt=0,players=[],matches=[],R={},O={};
+let db=true,canWrite=false,dirty=false,draftAt=0,players=[],matches=[],R={},O={},L={};
+const LV_BASE=l=>l>1?LEVEL_CUTS[5-l]:50;
+const autoLv=o=>o>=LEVEL_CUTS[0]?5:o>=LEVEL_CUTS[1]?4:o>=LEVEL_CUTS[2]?3:o>=LEVEL_CUTS[3]?2:1;
 let sortBy='ovr',q='',sel=new Set(),nTeams=2,result=null;
 
-function norm(id,d){return{id,name:String(d.name||'이름 없음').slice(0,20),num:String(d.num||'').slice(0,4),level:clamp(d.level,1,5,1),
-  stats:Object.fromEntries(ST.map(([k])=>[k,clamp(d.stats?.[k],1,10,5)])),styles:(Array.isArray(d.styles)?d.styles:[]).filter(s=>ALLSTY.includes(s)).slice(0,2),createdAt:+d.createdAt||0}}
+function norm(id,d){return{id,name:String(d.name||'이름 없음').slice(0,20),num:String(d.num||'').slice(0,4),
+  stats:Object.fromEntries(ST.map(([k])=>[k,clamp(d.stats?.[k],1,100,70)])),styles:(Array.isArray(d.styles)?d.styles:[]).filter(s=>ALLSTY.includes(s)).slice(0,2),createdAt:+d.createdAt||0}}
 const pName=id=>players.find(p=>p.id===id)?.name||'(삭제된 선수)';
 const avg=p=>ST.reduce((s,[k])=>s+p.stats[k],0)/ST.length;
 
 function compute(){
-  R={};for(const p of players)R[p.id]={g:0,m:0};
-  for(const x of matches){for(const t of x.teams)for(const id of t)if(R[id])R[id].g++;for(const id of x.mom)if(id&&R[id])R[id].m++}
-  O={};for(const p of players){const r=R[p.id];O[p.id]=Math.round(avg(p)*6+p.level*6+(r.g?r.m/r.g*10:0))}
+  R={};for(const p of players)R[p.id]={g:0};
+  for(const x of matches)for(const t of x.teams)for(const id of t)if(R[id])R[id].g++;
+  O={};L={};for(const p of players){O[p.id]=Math.round(avg(p));L[p.id]=autoLv(O[p.id])}
 }
 
 /* ---------- 선수 ---------- */
-function bars(p){return ST.map(([k,l,a])=>`<span class="br" title="${l} ${p.stats[k]}"><span class="l">${l}</span><s><i style="--v:${p.stats[k]*10}%"></i></s><b>${p.stats[k]}</b><span class="a">${a}</span></span>`).join('')}
+function bars(p){return ST.map(([k,l,a])=>`<span class="br" title="${l} ${p.stats[k]}"><span class="l">${l}</span><s><i style="--v:${p.stats[k]}%"></i></s><b>${p.stats[k]}</b><span class="a">${a}</span></span>`).join('')}
 function renderPlayers(){
   let list=players.filter(p=>!q||p.name.toLowerCase().includes(q.toLowerCase()));
-  list.sort(sortBy==='name'?(a,b)=>a.name.localeCompare(b.name,'ko'):sortBy==='mom'?(a,b)=>R[b.id].m-R[a.id].m||O[b.id]-O[a.id]:(a,b)=>O[b.id]-O[a.id]);
+  list.sort(sortBy==='name'?(a,b)=>a.name.localeCompare(b.name,'ko'):(a,b)=>O[b.id]-O[a.id]);
   $('#plist').innerHTML=list.length?list.map(p=>`<button class="pc" data-id="${esc(p.id)}">
     <span class="ovr">${O[p.id]}</span>
     <span class="who"><span class="nm">${p.num?`<em>${esc(p.num)}</em>`:''}${esc(p.name)}</span>
-      <span class="meta"><span class="lv">${LV[p.level-1]}</span><span>MOM <b>${R[p.id].m}</b> · ${R[p.id].g}경기</span></span></span>
+      <span class="meta"><span class="lv">${LV[L[p.id]-1]}</span><span>${R[p.id].g}경기 출전</span></span></span>
     <span class="bars">${bars(p)}</span>
     <span class="tags">${p.styles.map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</span></button>`).join('')
     :`<div class="empty">${players.length?'검색 결과가 없어요.':canWrite?'아직 등록된 선수가 없어요. “+ 선수 등록”으로 첫 선수를 추가해 보세요.':'아직 등록된 선수가 없어요.'}</div>`;
@@ -285,7 +293,7 @@ function radar(p){
   return `<svg viewBox="-24 -4 248 212" role="img" aria-label="능력치 레이더">
     ${[.25,.5,.75,1].map(v=>`<polygon points="${ring(v)}" fill="none" stroke="currentColor" stroke-opacity=".15"/>`).join('')}
     ${ST.map((_,i)=>`<line x1="${c}" y1="${c}" x2="${pt(i,1)[0]}" y2="${pt(i,1)[1]}" stroke="currentColor" stroke-opacity=".15"/>`).join('')}
-    <polygon points="${ST.map(([k],i)=>pt(i,p.stats[k]/10).join(',')).join(' ')}" fill="#11613b" fill-opacity=".35" stroke="#11613b" stroke-width="2.5"/>
+    <polygon points="${ST.map(([k],i)=>pt(i,p.stats[k]/100).join(',')).join(' ')}" fill="#11613b" fill-opacity=".35" stroke="#11613b" stroke-width="2.5"/>
     ${ST.map(([k,l],i)=>{const[x,y]=pt(i,1.24);return`<text x="${x}" y="${(+y+4).toFixed(1)}" text-anchor="middle" font-size="13" fill="currentColor">${l} ${p.stats[k]}</text>`}).join('')}
   </svg>`;
 }
@@ -294,24 +302,33 @@ function openDetail(id){
   modal(`<h2>${p.num?esc(p.num)+' · ':''}${esc(p.name)}</h2>
    <div class="dt">${radar(p)}<dl class="kv">
      <dt>종합</dt><dd class="big" style="font-size:28px">${O[p.id]}</dd>
-     <dt>레벨</dt><dd>${LV[p.level-1]}</dd>
+     <dt>레벨</dt><dd>${LV[L[p.id]-1]}</dd>
      <dt>출전</dt><dd>${r.g}경기</dd>
-     <dt>MOM</dt><dd>${r.m}회 (${r.g?Math.round(r.m/r.g*100):0}%)</dd>
      <dt>스타일</dt><dd>${p.styles.length?p.styles.map(esc).join(', '):'-'}</dd></dl></div>
    <div class="acts"><button class="btn" data-x="close">닫기</button>${canWrite?`<button class="btn pri" data-x="edit" data-id="${esc(p.id)}">수정</button>`:''}</div>`);
 }
 function openForm(id){
-  const p=id?players.find(x=>x.id===id):norm('',{level:1});const st=new Set(p.styles);
+  const p=id?players.find(x=>x.id===id):norm('',{});const st=new Set(p.styles);
   modal(`<h2>${id?'선수 수정':'선수 등록'}</h2>
    <div class="row2"><div class="fl"><label for="f-name">이름</label><input class="inp" id="f-name" maxlength="20" value="${esc(id?p.name:'')}"></div>
    <div class="fl"><label for="f-num">등번호</label><input class="inp" id="f-num" maxlength="4" inputmode="numeric" value="${esc(p.num)}"></div></div>
-   <div class="fl"><label>레벨</label><div class="seg" id="f-lv">${LV.map((l,i)=>`<button type="button" data-l="${i+1}" class="${p.level===i+1?'on':''}">${i+1}</button>`).join('')}</div></div>
-   <div class="fl"><label>능력치 (1~10)</label>${ST.map(([k,l])=>`<div class="sl"><span>${l}</span><input type="range" min="1" max="10" id="f-${k}" value="${p.stats[k]}" aria-label="${l}"><output id="o-${k}">${p.stats[k]}</output></div>`).join('')}</div>
+   <div class="fl"><label>레벨</label><div class="seg lvseg" id="f-lv">${LV.map((l,i)=>`<button type="button" data-l="${i+1}">${i+1}</button>`).join('')}</div>
+     <p class="note" style="margin:2px 0 0">레벨을 누르면 능력치가 그 레벨 시작 점수로 맞춰져요 (5=90, 4=80, 3=70, 2=60, 1=50). 그다음 능력치를 조절하면 레벨이 자동으로 바뀌어요.</p></div>
+   <div class="fl"><label>능력치 (1~100)</label>${ST.map(([k,l])=>`<div class="sl"><span>${l}</span><input type="range" min="1" max="100" id="f-${k}" value="${p.stats[k]}" aria-label="${l}"><input class="num" type="number" min="1" max="100" inputmode="numeric" id="n-${k}" value="${p.stats[k]}" aria-label="${l} 점수"></div>`).join('')}</div>
+   <div class="prev" id="f-prev"></div>
    <div class="fl"><label>플레이스타일 (최대 2개)</label><div class="stg" id="f-sty">${STY.map(([g,a])=>`<div><span>${g}</span>${a.map(s=>`<button type="button" class="chip ${st.has(s)?'on':''}" data-s="${s}">${s}</button>`).join('')}</div>`).join('')}</div></div>
    <p class="err" id="f-err"></p>
    <div class="acts">${id?`<button class="btn del" data-x="delp" data-id="${esc(id)}">삭제</button>`:''}<button class="btn" data-x="close">취소</button><button class="btn pri" data-x="savep" data-id="${esc(id||'')}">저장하기</button></div>`);
-  ST.forEach(([k])=>$('#f-'+k).addEventListener('input',e=>$('#o-'+k).textContent=e.target.value));
-  $('#f-lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#f-lv').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+  const prev=()=>{const o=Math.round(ST.reduce((a,[k])=>a+(+$('#f-'+k).value),0)/ST.length),l=autoLv(o);
+    $('#f-lv').querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.l===l));
+    $('#f-prev').innerHTML=`종합 <b>${o}</b>점 → <b>${LV[l-1]}</b>`};
+  ST.forEach(([k])=>{const r=$('#f-'+k),n=$('#n-'+k);
+    r.addEventListener('input',()=>{n.value=r.value;prev()});
+    n.addEventListener('input',()=>{const v=clamp(n.value,1,100,0);if(v){r.value=v;prev()}});
+    n.addEventListener('blur',()=>{n.value=r.value})});
+  $('#f-lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=LV_BASE(+b.dataset.l);
+    ST.forEach(([k])=>{$('#f-'+k).value=v;$('#n-'+k).value=v});prev()});
+  prev();
   $('#f-sty').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const on=$('#f-sty').querySelectorAll('.chip.on');
     if(!b.classList.contains('on')&&on.length>=2){$('#f-err').textContent='플레이스타일은 2개까지 고를 수 있어요.';return}$('#f-err').textContent='';b.classList.toggle('on')});
   setTimeout(()=>$('#f-name').focus(),30);
@@ -319,7 +336,7 @@ function openForm(id){
 async function saveP(id,btn){
   const name=$('#f-name').value.trim();if(!name){$('#f-err').textContent='이름을 입력해 주세요.';return}
   const old=players.find(x=>x.id===id);
-  const data={name,num:$('#f-num').value.trim(),level:+($('#f-lv .on')?.dataset.l||1),
+  const data={name,num:$('#f-num').value.trim(),
     stats:Object.fromEntries(ST.map(([k])=>[k,+$('#f-'+k).value])),styles:[...$('#f-sty').querySelectorAll('.chip.on')].map(b=>b.dataset.s),
     createdAt:old?.createdAt||Date.now(),updatedAt:Date.now()};
   btn.disabled=true;btn.textContent='저장 중…';
@@ -336,13 +353,13 @@ function renderPick(){
 }
 function cost(teams){
   const s=teams.map(t=>t.reduce((a,p)=>a+O[p.id],0));let c=Math.max(...s)-Math.min(...s);
-  for(const[k]of ST){const v=teams.map(t=>t.reduce((a,p)=>a+p.stats[k],0));c+=(Math.max(...v)-Math.min(...v))*1.5}
+  for(const[k]of ST){const v=teams.map(t=>t.reduce((a,p)=>a+p.stats[k],0));c+=(Math.max(...v)-Math.min(...v))*0.15}
   return c;
 }
 function split(ps,k){
   const cands=[];
   for(let t=0;t<60;t++){
-    const order=ps.map(p=>[p,O[p.id]+(Math.random()-.5)*14]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+    const order=ps.map(p=>[p,O[p.id]+(Math.random()-.5)*10]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
     const teams=Array.from({length:k},()=>[]);
     order.forEach((p,i)=>{const r=Math.floor(i/k),j=i%k;teams[r%2?k-1-j:j].push(p)});
     let c=cost(teams),imp=true,guard=0;
@@ -360,10 +377,10 @@ function renderRes(){
   const teams=result.map(t=>t.map(id=>players.find(p=>p.id===id)).filter(Boolean).sort((a,b)=>O[b.id]-O[a.id]));
   $('#res').innerHTML=`<div class="pitch"><div class="teams">${teams.map((t,i)=>{const sum=t.reduce((a,p)=>a+O[p.id],0);
     return `<div class="tm" style="--tc:${TC[i].c}"><h3>${TC[i].n}<small>${t.length}명 · 합계 ${sum} · 평균 ${t.length?Math.round(sum/t.length):0}</small></h3>
-    <div class="ts">${ST.map(([k,l])=>`<span>${l} ${t.length?(t.reduce((a,p)=>a+p.stats[k],0)/t.length).toFixed(1):'-'}</span>`).join('')}</div>
-    <ul>${t.map(p=>`<li><button data-mv="${esc(p.id)}" title="눌러서 다음 팀으로 이동"><span>${esc(p.name)} <small class="tl">${LV[p.level-1]}</small></span><b>${O[p.id]}</b></button></li>`).join('')}</ul></div>`}).join('')}</div></div>
+    <div class="ts">${ST.map(([k,l])=>`<span>${l} ${t.length?Math.round(t.reduce((a,p)=>a+p.stats[k],0)/t.length):'-'}</span>`).join('')}</div>
+    <ul>${t.map(p=>`<li><button data-mv="${esc(p.id)}" title="눌러서 다음 팀으로 이동"><span>${esc(p.name)} <small class="tl">${LV[L[p.id]-1]}</small></span><b>${O[p.id]}</b></button></li>`).join('')}</ul></div>`}).join('')}</div></div>
    <p class="note" style="margin-top:10px">선수 이름을 누르면 다음 팀으로 옮길 수 있어요.</p>
-   <div class="savebar"><button class="btn" id="again">다시 섞기</button>${canWrite?`<input type="date" class="inp" id="mdate" value="${today()}" aria-label="경기 날짜"><button class="btn pri" id="savem">이 팀으로 경기 저장</button>`:''}<span class="err" id="m-err"></span></div>`;
+   <div class="savebar"><button class="btn" id="again">다시 섞기</button><button class="btn lime" id="img">이미지로 저장</button>${canWrite?`<input type="date" class="inp" id="mdate" value="${today()}" aria-label="경기 날짜"><button class="btn pri" id="savem">이 팀으로 경기 저장</button>`:''}<span class="err" id="m-err"></span></div>`;
 }
 function doSplit(){
   if(sel.size<nTeams*2){$('#selinfo').textContent=`${nTeams}팀으로 나누려면 최소 ${nTeams*2}명을 선택해 주세요.`;return}
@@ -372,26 +389,65 @@ function doSplit(){
 }
 async function saveMatch(btn){
   btn.disabled=true;
-  try{matches.push({id:uid(),date:$('#mdate').value||today(),teams:result.map(t=>t.slice()),mom:result.map(()=>''),createdAt:Date.now()});
+  try{matches.push({id:uid(),date:$('#mdate').value||today(),teams:result.map(t=>t.slice()),createdAt:Date.now()});
     result=null;sel.clear();persist();location.hash='matches';toast('경기 저장됐어요')}
   catch(e){btn.disabled=false;fail(e,'#m-err')}
 }
 
-/* ---------- 경기 · MOM ---------- */
+function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
+async function teamCanvas(date){
+  try{await document.fonts.ready}catch(_){}
+  const teams=result.map(t=>t.map(id=>players.find(p=>p.id===id)).filter(Boolean).sort((a,b)=>O[b.id]-O[a.id]));
+  const k=teams.length,cols=k===1?1:2,rows=Math.ceil(k/cols),W=1080,pad=48,gap=28,head=200,rowH=64;
+  const maxN=Math.max(1,...teams.map(t=>t.length)),cardH=158+maxN*rowH+12,H=head+rows*cardH+(rows-1)*gap+pad+56;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const HF='"Black Han Sans","Noto Sans KR",sans-serif',BF='"Noto Sans KR",system-ui,sans-serif';
+  x.fillStyle='#11613b';x.fillRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.05)';for(let i=0;i<W;i+=240)x.fillRect(i,0,120,H);
+  x.fillStyle='#fff';x.font=`68px ${HF}`;x.fillText('PRIDE',pad,112);const pw=x.measureText('PRIDE ').width;x.fillStyle='#d6f24a';x.fillText('FC',pad+pw,112);
+  x.fillStyle='#cfe3d6';x.font=`500 30px ${BF}`;x.fillText(`${date} 팀 나누기 · ${teams.flat().length}명 · ${k}팀`,pad,162);
+  const cw=(W-pad*2-gap*(cols-1))/cols;
+  teams.forEach((t,i)=>{
+    const X=pad+(i%cols)*(cw+gap),Y=head+Math.floor(i/cols)*(cardH+gap),sum=t.reduce((a,p)=>a+O[p.id],0);
+    x.save();rr(x,X,Y,cw,cardH,24);x.fillStyle='#fff';x.fill();x.clip();x.fillStyle=TC[i].c;x.fillRect(X,Y,cw,14);x.restore();
+    x.fillStyle='#0f1d15';x.font=`50px ${HF}`;x.fillText(TC[i].n,X+28,Y+86);
+    x.fillStyle='#5b6b61';x.font=`500 25px ${BF}`;x.fillText(`${t.length}명 · 평균 ${t.length?Math.round(sum/t.length):0}점`,X+28,Y+128);
+    t.forEach((p,j)=>{const y=Y+158+j*rowH;
+      x.fillStyle='#e3e9e4';x.fillRect(X+20,y,cw-40,2);
+      x.fillStyle='#0f1d15';x.font=`700 31px ${BF}`;let nm=p.name;while(x.measureText(nm).width>cw-200&&nm.length>1)nm=nm.slice(0,-1);
+      x.fillText(nm,X+28,y+44);const nw=x.measureText(nm).width;
+      x.fillStyle='#8a978f';x.font=`500 20px ${BF}`;if(cw-nw>260)x.fillText(LV[L[p.id]-1],X+40+nw,y+43);
+      x.fillStyle='#11613b';x.font=`36px ${HF}`;x.textAlign='right';x.fillText(String(O[p.id]),X+cw-28,y+46);x.textAlign='left'});
+  });
+  x.fillStyle='rgba(255,255,255,.6)';x.font=`500 22px ${BF}`;x.fillText('레벨 · 능력치로 공정하게 나눈 팀',pad,H-36);
+  return c;
+}
+async function saveImg(btn){
+  if(!result)return;btn.disabled=true;
+  try{
+    const date=$('#mdate')?.value||today(),c=await teamCanvas(date);
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92)),name=`프라이드FC_팀_${date}.jpg`;
+    const file=new File([blob],name,{type:'image/jpeg'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:'프라이드FC 팀 나누기'});return}catch(e){if(e.name==='AbortError')return}
+    }
+    const url=URL.createObjectURL(blob);
+    try{const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(_){}
+    modal(`<h2>팀 이미지</h2><img src="${url}" alt="팀 나누기 결과 이미지" style="width:100%;border-radius:12px;display:block">
+      <p class="note" style="margin-top:10px">저장이 안 됐다면 이미지를 길게 눌러(PC는 오른쪽 클릭) 저장하세요.</p>
+      <div class="acts"><button class="btn" data-x="close">닫기</button></div>`);
+  }catch(e){toast('이미지를 만들지 못했어요')}
+  finally{btn.disabled=false}
+}
+
+/* ---------- 경기 기록 ---------- */
 function renderMatches(){
-  const top=players.filter(p=>R[p.id].m>0).sort((a,b)=>R[b.id].m-R[a.id].m).slice(0,10);
-  $('#rank').innerHTML=top.length?top.map((p,i)=>`<div class="rk"><b>${i+1}</b>${esc(p.name)} · MOM ${R[p.id].m}회</div>`).join(''):'';
   const list=matches.slice().sort((a,b)=>(b.date.localeCompare(a.date))||b.createdAt-a.createdAt);
   $('#mlist').innerHTML=list.length?list.map(m=>`<article class="match"><header><b>${esc(m.date)}</b><span style="color:var(--mute);font-size:14px;margin-right:auto">${m.teams.flat().length}명 · ${m.teams.length}팀</span>
     ${canWrite?`<button class="btn del" data-x="delm" data-id="${esc(m.id)}">삭제</button>`:''}</header>
-    <div class="mts">${m.teams.map((t,i)=>`<div class="mt" style="--tc:${TC[i]?.c||'#888'}"><h4>${TC[i]?.n||'팀'}${m.mom[i]?`<span class="star">MOM ${esc(pName(m.mom[i]))}</span>`:''}</h4>
+    <div class="mts">${m.teams.map((t,i)=>`<div class="mt" style="--tc:${TC[i]?.c||'#888'}"><h4>${TC[i]?.n||'팀'}</h4>
       <p>${t.map(id=>esc(pName(id))).join(', ')}</p>
-      ${canWrite?`<select class="inp" data-mid="${esc(m.id)}" data-t="${i}" aria-label="${TC[i]?.n} MOM 선택"><option value="">MOM 선택</option>${t.map(id=>`<option value="${esc(id)}" ${m.mom[i]===id?'selected':''}>${esc(pName(id))}</option>`).join('')}</select>`:''}</div>`).join('')}</div></article>`).join('')
+</div>`).join('')}</div></article>`).join('')
     :'<div class="empty">아직 저장된 경기가 없어요. 팀 나누기에서 경기를 저장하면 여기에 쌓여요.</div>';
-}
-async function setMom(sel){
-  const m=matches.find(x=>x.id===sel.dataset.mid);if(!m)return;const mom=m.mom.slice();mom[+sel.dataset.t]=sel.value;sel.disabled=true;
-  try{m.mom=mom;persist();toast('MOM 저장됐어요')}catch(e){fail(e)}finally{sel.disabled=false}
 }
 
 /* ---------- 공통 ---------- */
@@ -406,7 +462,7 @@ function setSync(cls,t){const s=$('#sync');s.className='sync '+cls;s.lastElement
 function render(){
   compute();
   $('#dirty').hidden=!(canWrite&&dirty);document.body.classList.toggle('hasdirty',canWrite&&dirty);
-  $('#adm').textContent=canWrite?'로그아웃':'운영진 로그인';
+  $('#adm').textContent=canWrite?'로그아웃':'운영진 로그인';$('#share2').hidden=!canWrite;
   renderPlayers();renderPick();renderRes();renderMatches();
 }
 function route(){
@@ -448,9 +504,9 @@ $('#res').addEventListener('click',e=>{
   const mv=e.target.closest('[data-mv]');
   if(mv){const id=mv.dataset.mv,i=result.findIndex(t=>t.includes(id));result[i]=result[i].filter(x=>x!==id);result[(i+1)%result.length].push(id);renderRes();return}
   if(e.target.id==='again')doSplit();
+  if(e.target.id==='img')saveImg(e.target);
   if(e.target.id==='savem')saveMatch(e.target);
 });
-$('#mlist').addEventListener('change',e=>{if(e.target.matches('select[data-mid]'))setMom(e.target)});
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x,id=b.dataset.id;
   if(x==='close')closeM();
@@ -468,34 +524,51 @@ render();
 
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function normM(v){const teams=(Array.isArray(v.teams)?v.teams:[]).slice(0,4).map(t=>(Array.isArray(t)?t:Array.isArray(t?.ids)?t.ids:[]).map(String));
-  return{id:String(v.id||uid()),date:String(v.date||''),teams,mom:teams.map((_,i)=>String(v.mom?.[i]||'')),createdAt:+v.createdAt||0}}
-function apply(d){players=(Array.isArray(d.players)?d.players:[]).map(p=>norm(String(p.id||uid()),p));matches=(Array.isArray(d.matches)?d.matches:[]).map(normM)}
-function snapshot(){return{updatedAt:draftAt,players:players.map(({id,name,num,level,stats,styles,createdAt})=>({id,name,num,level,stats,styles,createdAt})),matches}}
+  return{id:String(v.id||uid()),date:String(v.date||''),teams,createdAt:+v.createdAt||0}}
+function apply(d){const old=d.v!==2;players=(Array.isArray(d.players)?d.players:[]).map(p=>{
+    const q=Object.assign({},p);if(old){q.stats=Object.fromEntries(ST.map(([k])=>[k,(+p.stats?.[k]||6)*10]));}
+    return norm(String(p.id||uid()),q)});matches=(Array.isArray(d.matches)?d.matches:[]).map(normM)}
+function snapshot(){return{v:2,updatedAt:draftAt,players:players.map(({id,name,num,stats,styles,createdAt})=>({id,name,num,stats,styles,createdAt})),matches}}
 function persist(){draftAt=Date.now();dirty=true;try{localStorage.setItem('pfc_draft',JSON.stringify(snapshot()))}catch(_){}render()}
 async function load(){
   const sh=(SHARED_DATA&&typeof SHARED_DATA==='object')?SHARED_DATA:{updatedAt:0,players:[],matches:[]};
   setSync('ok','최신 데이터를 불러왔어요');
+  const T=o=>+(o&&o.updatedAt)||0;
+  let last=null;try{last=JSON.parse(localStorage.getItem('pfc_last')||'null')}catch(_){}
+  if(!last||T(sh)>=T(last)){last=sh;try{localStorage.setItem('pfc_last',JSON.stringify(sh))}catch(_){}}
   let d=null;try{d=JSON.parse(localStorage.getItem('pfc_draft')||'null')}catch(_){}
-  if(d&&canWrite&&(+d.updatedAt||0)>(+sh.updatedAt||0)){apply(d);draftAt=+d.updatedAt;dirty=true}
-  else{apply(sh);draftAt=+sh.updatedAt||0;dirty=false;if(d&&(+d.updatedAt||0)<=(+sh.updatedAt||0))try{localStorage.removeItem('pfc_draft')}catch(_){}}
+  if(d&&canWrite&&T(d)>T(sh)){apply(d);draftAt=T(d);dirty=true}
+  else if(T(last)>T(sh)){apply(last);if(canWrite){persist();toast('업데이트 전 데이터를 불러왔어요. “공유하기”로 저장해 주세요');return}draftAt=T(last);dirty=false}
+  else{apply(sh);draftAt=T(sh);dirty=false;if(d)try{localStorage.removeItem('pfc_draft')}catch(_){}}
   render();
 }
-$('#share').addEventListener('click',async()=>{
+async function openShare(){
   let src='';
   try{const r=await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'});if(r.ok)src=await r.text()}catch(_){}
   const json=JSON.stringify(snapshot()).replace(/</g,'\\u003c').replace(/\//g,'\\/');
   const re=/\/\*DATA\*\/[\s\S]*?\/\*END\*\//;
-  if(!src||!re.test(src)){toast('홈페이지 코드를 읽지 못했어요. 인터넷 연결을 확인해 주세요');return}
+  if(!src||!re.test(src))src=PAGE_SRC;
+  if(!re.test(src)){toast('코드를 만들지 못했어요. 새로고침 후 다시 시도해 주세요');return}
   const page=src.replace(re,()=>'/*DATA*/'+json+'/*END*/');
   modal(`<h2>모두에게 공유하기</h2>
    <ol class="steps"><li><b>코드 복사</b>를 누르세요. 데이터가 들어간 홈페이지 코드 전체가 복사돼요.</li><li><b>GitHub에서 열기</b>를 눌러 index.html 수정 화면으로 가세요. GitHub 로그인이 필요해요.</li>
    <li>안에 있던 내용을 <b>전부 지우고</b> 붙여넣으세요. (PC: Ctrl+A → Ctrl+V)</li><li>초록색 <b>Commit changes</b>를 누르면 1~2분 뒤 모두에게 보여요.</li></ol>
    <textarea class="exp" id="exp" readonly aria-label="공유용 홈페이지 코드"></textarea>
    <p class="err" id="c-err"></p>
+   <details style="font-size:14px;margin-bottom:6px"><summary>이전 데이터 가져오기 (업데이트로 데이터가 사라졌을 때)</summary>
+   <p class="note" style="margin:8px 0">예전 index.html 내용 전체(또는 데이터 부분)를 아래에 붙여넣고 <b>가져오기</b>를 누르세요. 지금 화면의 데이터가 그걸로 바뀌어요.</p>
+   <textarea class="exp" id="imp" aria-label="이전 코드 붙여넣기" placeholder="여기에 붙여넣기"></textarea>
+   <button type="button" class="btn" id="impgo" style="margin-top:8px">가져오기</button></details>
    <div class="acts"><button class="btn" data-x="close">닫기</button><button class="btn" id="cp">코드 복사</button><a class="btn pri" id="gh" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">GitHub에서 열기</a></div>`);
   $('#exp').value=page;$('#gh').href=GITHUB_EDIT_URL;
+  $('#impgo').addEventListener('click',()=>{
+    const t=$('#imp').value,m=t.match(/\/\*DATA\*\/([\s\S]*?)\/\*END\*\//);let d=null;
+    try{d=JSON.parse(m?m[1]:t.trim())}catch(_){}
+    if(!d||!Array.isArray(d.players)){$('#c-err').textContent='데이터를 찾지 못했어요. 예전 index.html 내용 전체를 붙여넣어 주세요.';return}
+    apply(d);persist();closeM();toast(`선수 ${players.length}명, 경기 ${matches.length}개를 가져왔어요. 다시 공유하기를 눌러 저장해 주세요`)});
   $('#cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(page);toast('복사됐어요! GitHub에서 붙여넣으세요')}catch(_){$('#exp').select();$('#c-err').textContent='자동 복사가 안 돼요. 위 칸이 선택됐으니 길게 눌러 전체 복사해 주세요.'}});
-});
+}
+$('#share').addEventListener('click',openShare);$('#share2').addEventListener('click',openShare);
 load();
 }
 </script>
